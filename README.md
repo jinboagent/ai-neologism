@@ -1,8 +1,8 @@
 # AI Neologism
 
-A curated public dictionary for concepts that don't have names yet. AI coins candidate English words for emerging social phenomena, novelty is verified by web search before publication, human reviewers gate every entry, and the community votes on adoption.
+A curated public dictionary for concepts that don't have names yet — in four language editions. AI coins candidate words in English, German, Spanish, and French for emerging social phenomena: each edition mints its own headword for a concept, and the coinages of one concept across languages are linked as concept families (in-language coinings, not literal translations). Novelty is verified by web search before publication, human reviewers gate every entry, and the community votes on adoption — 10,000+ coinages are live across the four editions.
 
-Feature decisions and requirement records live in [`features/`](features/).
+Feature decisions and requirement records live in [`features/`](features/). Working documents (zh-CN) are indexed in [`docs/README.md`](docs/README.md).
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Configuration is optional — copy `.env.example` to `.env.local` to enable:
 
 1. **Submission** (web form, AI wizard, or `POST /api/words`) triggers a novelty search: quoted exact-match queries + dictionary lookup. Verdicts: `NEW` / `NEAR_EXISTING` (word exists, sense doesn't — published with caveat) / `EXISTS` (blocked) / `UNVERIFIED` (services unreachable — flagged for the reviewer).
 2. **Review queue** — browser submissions go through the community review ladder; API submissions are gated to the single admin at `/admin` (login with `ADMIN_USERNAME` / `ADMIN_PASSWORD`), who can also edit, unpublish, or delete any word. Approval is one click; only rejection requires a written reason, which is emailed to the submitter when they left a contact address. Nobody can review their own words; community review rights unlock after `REVIEW_THRESHOLD` accepted words on the same contribution key.
-3. **Community** — adoption votes ("I'd use this word" / "Needs work"), four popularity lenses, A–Z index, full-text search.
+3. **Community** — adoption votes ("I'd use this word" / "Needs work"), four popularity lenses, A–Z index, full-text search — all per language edition.
 
 ## API (v1: read + write)
 
@@ -48,4 +48,4 @@ Reads and submissions both travel with a free contribution key (rate-limited per
 
 ## Stack
 
-Next.js (App Router, TypeScript) · Tailwind CSS v4 · SQLite via **@libsql/client** — locally a file at `data/ai-neologism.db` (gitignored), in production a Turso database (`TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`) · pluggable OpenAI-compatible AI adapter · pluggable search adapter (DuckDuckGo / Tavily) · deployable on Vercel with a built-in cron schedule (`vercel.json`).
+Next.js (App Router, TypeScript) with four locale editions (`/en`, `/de`, `/es`, `/fr`) · Tailwind CSS v4 · SQLite via **@libsql/client** — locally a file at `data/ai-neologism.db` (gitignored), in production a Turso database (`TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`) · pluggable OpenAI-compatible AI adapter · pluggable search adapter (DuckDuckGo / Tavily) · deployable on Vercel with a built-in cron schedule (`vercel.json`).
