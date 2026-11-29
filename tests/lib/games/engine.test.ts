@@ -146,11 +146,15 @@ describe("longestSharedRun / chains", () => {
 
 describe("meaningPayload", () => {
   it("includes the daily word exactly once and marks its position", () => {
-    const data = meaningPayload(FIXTURES, 5, mulberry32(7));
+    // Only five fixtures carry a definition, and the daily word is picked by
+    // today's date: on the days it is one of those five, four are left for
+    // practice. Asking for four keeps the arithmetic the same all cycle long —
+    // with five this test failed on 5 of every 15 days.
+    const data = meaningPayload(FIXTURES, 4, mulberry32(7));
     const words = data.words.map((x) => x.w);
     expect(words.filter((w) => w === data.dailyWord)).toHaveLength(1);
     expect(words[data.dailyIndex]).toBe(data.dailyWord);
-    expect(data.words).toHaveLength(6); // 5 practice + 1 daily
+    expect(data.words).toHaveLength(5); // 4 practice + 1 daily
   });
   it("is deterministic for a fixed rng", () => {
     const a = meaningPayload(FIXTURES, 5, mulberry32(7));
