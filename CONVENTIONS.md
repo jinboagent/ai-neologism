@@ -90,6 +90,10 @@
   见 tests/api/* 的历史 import）。
 - **迁移**：脚本对本地与远端各跑一遍，再重跑一次验证幂等；
   迁移前后对线上 curl 抽查（首页 / 词列表 API / 搜索）确认无感知。
+- **数据写入的完工标准**：导入脚本、同步、回填都绕过网站自身的校验
+  （`sanitize*` 只守表单和 API 两道门），所以每次写库之后都要跑只读体检
+  `python scripts/check_data.py [--target turso]`（ERROR 必须先处理，WARN 是已知欠账），
+  推送后还要抽开新词页面确认 200 才算做完——完整五步见 [AGENTS.md](./AGENTS.md)。
 - **文档双轨**：会话里中文审阅，`features/` 英文落盘（date = commit day）；
   每个阶段完成时更新对应 feature 文档的 Acceptance criteria 勾选与 Verification。
 - **验证习惯**：改完先在本站抽查四语页面实际渲染（curl 关键字符串），

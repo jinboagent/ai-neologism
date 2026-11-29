@@ -198,6 +198,45 @@ async function testPublicReads() {
   ok("GET /api/words without key → 401", keyless.status === 401 && keyless.json?.error === "KEY_REQUIRED");
   const forged = await req("GET", "/api/words", { useJar: false, headers: { "X-Contribution-Key": "ck_forged_" + TS } });
   ok("GET /api/words with invented key → 401", forged.status === 401 && forged.json?.error === "KEY_REQUIRED");
+
+  await testWordPagesRender();
+}
+
+// Every published word must render. Until 2026-11-29 this suite opened exactly
+// one word page (the seed word graywashing), so 4,775 batch-imported pages
+// shipped with a 500 and nothing noticed for a day. Open one real page per
+// (language × input_type) — the newest word of each group, i.e. whatever a
+// batch has just written — plus a random sample of the rest.
+async function testWordPagesRender() {
+  console.log("  — word pages render (one real word per language × source)");
+  if (!fs.existsSync(dbFile)) return; // nothing to sample from
+  const db = createClient({ url: `file:${dbFile.replace(/\\/g, "/")}` });
+  let samples;
+  try {
+    // SQLite's bare-column rule: the other columns come from the MAX(id) row.
+    const newest = await db.execute(
+      `SELECT language, input_type, slug, word, MAX(id) AS id FROM words
+       WHERE status = 'published' AND word NOT LIKE 'zztest%' AND slug IS NOT NULL
+       GROUP BY language, input_type ORDER BY language, input_type`
+    );
+    const rest = await db.execute(
+      `SELECT language, input_type, slug, word FROM words
+       WHERE status = 'published' AND word NOT LIKE 'zztest%' AND slug IS NOT NULL
+       ORDER BY RANDOM() LIMIT 8`
+    );
+    samples = [...newest.rows, ...rest.rows];
+  } finally {
+    db.close();
+  }
+  ok("word page sample is non-empty", samples.length > 0);
+
+  const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  for (const s of samples) {
+    const path = s.language === "en" ? `/words/${s.slug}` : `/${s.language}/words/${s.slug}`;
+    const { status, text } = await req("GET", path, { useJar: false });
+    const h1 = /<h1[^>]*>([^<]*)<\/h1>/.exec(text)?.[1] ?? "";
+    ok(`GET ${path} → 200 (${s.language}/${s.input_type})`, status === 200 && h1 === escape(s.word), `got ${status}, h1 "${h1}"`);
+  }
 }
 
 async function testVoting() {
