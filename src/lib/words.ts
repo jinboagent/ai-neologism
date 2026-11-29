@@ -82,6 +82,21 @@ export function parseJsonColumn<T>(json: string, fallback: T): T {
   }
 }
 
+/**
+ * The verification column only carries a verdict when a search (or a review)
+ * actually ran. `{}` parses fine, so parseJsonColumn's fallback never fires and
+ * `verification.verdict` comes out undefined — the word page's
+ * `verdict.replace(...)` then 500s (2026-11-29: every batch-3R and batch-8
+ * page, 4,775 of them). Any object without a string verdict is read as
+ * UNVERIFIED, the honest label for "no search ran"; its other fields are kept.
+ */
+function parseVerification(json: string): Verification {
+  const parsed = parseJsonColumn<unknown>(json, null);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { verdict: "UNVERIFIED" };
+  const v = parsed as Partial<Verification>;
+  return typeof v.verdict === "string" && v.verdict ? (v as Verification) : { verdict: "UNVERIFIED", ...v };
+}
+
 export function hydrate(row: WordRow): Word {
   // Destructure the raw columns out — spreading the whole row used to leak the
   // *_json duplicates into every API response alongside the parsed fields
@@ -98,7 +113,7 @@ export function hydrate(row: WordRow): Word {
   return {
     ...rest,
     alternatives: parseJsonColumn<Alternative[]>(alternatives_json, []),
-    verification: parseJsonColumn<Verification>(verification_json, { verdict: "UNVERIFIED" }),
+    verification: parseVerification(verification_json),
     references: parseJsonColumn<Reference[]>(references_json, []),
     related_words: parseJsonColumn<string[]>(relatedWordsJson, []),
     categories: parseJsonColumn<string[]>(categories_json, []),

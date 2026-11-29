@@ -140,6 +140,23 @@ describe("hydrate", () => {
     expect(w.related_words).toEqual([]);
     expect(w.categories).toEqual([]);
   });
+
+  it("reads a verification object without a verdict as UNVERIFIED", async () => {
+    // The batch importers write `{}` when no search ran — that used to leave
+    // verdict undefined and 500 the word page.
+    expect(hydrate(baseRow()).verification).toEqual({ verdict: "UNVERIFIED" });
+    expect(hydrate({ ...baseRow(), verification_json: JSON.stringify({ note: "n", queries: [] }) }).verification).toEqual({
+      verdict: "UNVERIFIED",
+      note: "n",
+      queries: [],
+    });
+  });
+
+  it("reads a non-object verification value as UNVERIFIED", async () => {
+    for (const bad of ["null", "[]", '"NEW"', "5"]) {
+      expect(hydrate({ ...baseRow(), verification_json: bad }).verification).toEqual({ verdict: "UNVERIFIED" });
+    }
+  });
 });
 
 describe("listPublished / countPublished", () => {
