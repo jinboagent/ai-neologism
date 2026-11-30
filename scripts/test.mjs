@@ -202,16 +202,20 @@ async function testPublicReads() {
   await testWordPagesRender();
 }
 
-// Every published word must render. Until 2026-11-29 this suite opened exactly
-// one word page (the seed word graywashing), so 4,775 batch-imported pages
-// shipped with a 500 and nothing noticed for a day. Open one real page per
-// (language × input_type) — the newest word of each group, i.e. whatever a
-// batch has just written — plus a random sample of the rest.
+// Every published word must render, and every link on it must open. Until
+// 2026-11-29 this suite opened exactly one word page (the seed word
+// graywashing), so 4,775 batch-imported pages shipped with a 500 and nothing
+// noticed for a day; and because a dead link never fails the page that carries
+// it, 14 of them sat on prod until the data check of 2026-11-30. Open one real
+// page per (language × input_type) — the newest word of each group, i.e.
+// whatever a batch has just written — plus a random sample of the rest, then
+// follow the word-page links found on them.
 async function testWordPagesRender() {
-  console.log("  — word pages render (one real word per language × source)");
+  console.log("  — word pages render, and their links open (one real word per language × source)");
   if (!fs.existsSync(dbFile)) return; // nothing to sample from
   const db = createClient({ url: `file:${dbFile.replace(/\\/g, "/")}` });
   let samples;
+  let stale; // a stored reference to a word that is not published, if any
   try {
     // SQLite's bare-column rule: the other columns come from the MAX(id) row.
     const newest = await db.execute(
@@ -225,18 +229,57 @@ async function testWordPagesRender() {
        ORDER BY RANDOM() LIMIT 8`
     );
     samples = [...newest.rows, ...rest.rows];
+
+    // References are plain slug text that nothing keeps in sync, so the page
+    // filters them at render time (linkableRelated). Prove that on a real row.
+    const published = new Set((await db.execute("SELECT slug FROM words WHERE status = 'published'")).rows.map((r) => r.slug));
+    const carriers = await db.execute(
+      "SELECT language, slug, related_words FROM words WHERE status = 'published' AND related_words <> '[]' ORDER BY id"
+    );
+    for (const w of carriers.rows) {
+      const target = JSON.parse(w.related_words).find((s) => !published.has(s));
+      if (target) {
+        stale = { ...w, target };
+        break;
+      }
+    }
   } finally {
     db.close();
   }
   ok("word page sample is non-empty", samples.length > 0);
 
-  const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  // React's text escaping: & < > " and ' (the last as &#x27; — French coinages
+  // like pulsed'envois carry apostrophes).
+  const escape = (s) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+  const wordPath = (language, slug) => (language === "en" ? `/words/${slug}` : `/${language}/words/${slug}`);
+  const links = new Map(); // href → the first page that carried it
   for (const s of samples) {
-    const path = s.language === "en" ? `/words/${s.slug}` : `/${s.language}/words/${s.slug}`;
+    const path = wordPath(s.language, s.slug);
     const { status, text } = await req("GET", path, { useJar: false });
     const h1 = /<h1[^>]*>([^<]*)<\/h1>/.exec(text)?.[1] ?? "";
     ok(`GET ${path} → 200 (${s.language}/${s.input_type})`, status === 200 && h1 === escape(s.word), `got ${status}, h1 "${h1}"`);
+    // Word-page links in both forms: /words/<slug> and /<locale>/words/<slug>.
+    for (const m of text.matchAll(/href="(\/(?:(?:de|es|fr)\/)?words\/[a-z0-9-]+)"/g)) {
+      if (!links.has(m[1])) links.set(m[1], path);
+    }
   }
+  for (const [href, from] of links) {
+    const { status } = await req("GET", href, { useJar: false });
+    ok(`link ${href} (on ${from}) → 200`, status === 200, `got ${status}`);
+  }
+
+  if (!stale) {
+    console.log("  (no reference to an unpublished word in the DB — render-time filter not exercised)");
+    return;
+  }
+  const dead = wordPath(stale.language, stale.target);
+  const { status, text } = await req("GET", wordPath(stale.language, stale.slug), { useJar: false });
+  ok(
+    `stale reference ${stale.slug} → ${stale.target} is not rendered as a link`,
+    status === 200 && !text.includes(`href="${dead}"`),
+    `status ${status}, link ${text.includes(`href="${dead}"`) ? "present" : "absent"}`
+  );
 }
 
 async function testVoting() {
