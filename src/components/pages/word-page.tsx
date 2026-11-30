@@ -8,7 +8,7 @@ import { isSafeHttpUrl } from "@/lib/sanitize";
 import { qAll } from "@/lib/db";
 import { hashKey } from "@/lib/keys";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { getWord, getWordFamily } from "@/lib/words";
+import { getWord, getWordFamily, linkableRelated } from "@/lib/words";
 import { localePath, LOCALE_NAMES, splitLinks, type Locale } from "@/lib/i18n/core";
 import { familyAlternates } from "@/lib/i18n/meta";
 import { getDictionary } from "@/lib/i18n";
@@ -72,6 +72,8 @@ export async function WordPage({ slug, locale, cookieKey }: { slug: string; loca
     [word.id]
   );
   const family = word.status === "published" ? await getWordFamily(word.concept_id) : [];
+  // Only related entries the visitor can actually open at this URL.
+  const related = await linkableRelated(word.related_words, locale);
 
   const v = word.verification;
   const whyParas = word.why_this_word.split(/\n\s*\n/).filter((p) => p.trim());
@@ -190,10 +192,10 @@ export async function WordPage({ slug, locale, cookieKey }: { slug: string; loca
           </p>
         )}
 
-        {word.related_words.length > 0 && (
+        {related.length > 0 && (
           <p className="mt-3 text-sm leading-relaxed">
             <strong>{t.wordRel} </strong>
-            {word.related_words.map((s, i) => (
+            {related.map((s, i) => (
               <span key={s}>
                 {i > 0 && " · "}
                 <Link href={localePath(locale, `/words/${s}`)} className="word-title font-bold text-primary hover:underline">

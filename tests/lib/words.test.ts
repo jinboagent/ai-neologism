@@ -5,6 +5,7 @@ import {
   countPublished,
   getWord,
   hydrate,
+  linkableRelated,
   listByLetter,
   listPublished,
   popularity,
@@ -217,6 +218,30 @@ describe("getWord visibility", () => {
 
   it("returns null for an unknown slug", async () => {
     expect(await getWord("nope", OWNER)).toBeNull();
+  });
+});
+
+describe("linkableRelated", () => {
+  beforeEach(async () => {
+    await insertWord({ slug: "live", word: "live", status: "published" });
+    await insertWord({ slug: "queued", word: "queued", status: "in_review" });
+    await insertWord({ slug: "gone", word: "gone", status: "declined" });
+    await insertWord({ slug: "french", word: "french", status: "published", language: "fr" });
+  });
+
+  it("keeps only the slugs published in the page's language, in stored order", async () => {
+    expect(await linkableRelated(["gone", "french", "live", "missing", "queued"], "en")).toEqual(["live"]);
+    expect(await linkableRelated(["french", "live"], "fr")).toEqual(["french"]);
+  });
+
+  it("returns nothing for an empty list", async () => {
+    expect(await linkableRelated([], "en")).toEqual([]);
+  });
+
+  it("drops a link as soon as its target leaves the published set", async () => {
+    expect(await linkableRelated(["live"], "en")).toEqual(["live"]);
+    await rawRun("UPDATE words SET status = 'declined' WHERE slug = 'live'");
+    expect(await linkableRelated(["live"], "en")).toEqual([]);
   });
 });
 

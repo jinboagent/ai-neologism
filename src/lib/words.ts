@@ -375,6 +375,24 @@ export async function searchWords(q: string, limit = 30, language?: string): Pro
   return rows.map(hydrate);
 }
 
+/**
+ * The related-word links a page may show: `slugs` that are published in
+ * `language`, in their stored order. References are plain slug text that
+ * nothing keeps in sync — only a hard delete repairs them — so a declined,
+ * unpublished, returned or renamed target would otherwise leave a 404 link on
+ * a live page (14 such links sat on prod until 2026-11-30). Filtering here
+ * keeps the stored list intact for the owner's edit form and the API.
+ */
+export async function linkableRelated(slugs: string[], language: string): Promise<string[]> {
+  if (slugs.length === 0) return [];
+  const rows = await qAll<{ slug: string }>(
+    `SELECT slug FROM words WHERE status = 'published' AND language = ? AND slug IN (${slugs.map(() => "?").join(", ")})`,
+    [language, ...slugs]
+  );
+  const published = new Set(rows.map((r) => r.slug));
+  return slugs.filter((s) => published.has(s));
+}
+
 export type PopularityLens = "trending" | "endorsed" | "contested" | "verified";
 
 export async function popularity(lens: PopularityLens, limit = 10, language?: string): Promise<Word[]> {
