@@ -20,8 +20,12 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 async function openDb() {
   const url = process.env.TURSO_DATABASE_URL;
   if (url) {
-    const { authToken } = process.env;
-    console.log("word-index source: Turso");
+    // TURSO_AUTH_TOKEN — this line used to read a var called `authToken`, which
+    // never exists, so every Turso run was a 401 that fell back to the committed
+    // map. That is why the index on prod went stale after the 2026-11-28 imports
+    // and the language switcher 404'd on every new word page.
+    const authToken = process.env.TURSO_AUTH_TOKEN;
+    console.log(`word-index source: Turso (${authToken ? "token present" : "NO TOKEN — expect a 401"})`);
     return createClient({ url, authToken });
   }
   console.log("word-index source: local file DB");
@@ -30,11 +34,12 @@ async function openDb() {
 
 const OUT = path.join(ROOT, "src", "generated", "word-index.json");
 
-// A committed word-index.json is the safety net: the Vercel build environment
-// may not expose TURSO_AUTH_TOKEN to the build step (our 2026-11-28 deploy
-// failed on a 401), and a fresh checkout has no local file DB. In those cases
-// the last committed map ships as-is; regenerating requires a DB (Vercel with
-// the token visible to builds, or any local checkout with data/ present).
+// A committed word-index.json is the safety net: the build may not reach Turso
+// (no token in the build environment, network failure), and a fresh checkout
+// has no local file DB. In those cases the last committed map ships as-is —
+// stale for every word published since it was generated. The e2e link checks
+// fail on a stale map (the language switcher 404s on the missing words), which
+// is the signal to regenerate and commit it.
 function keepCommitted(reason) {
   if (fs.existsSync(OUT)) {
     console.log(`word-index: ${reason} — keeping the committed map (${Math.round(fs.statSync(OUT).size / 1024)} KB)`);
