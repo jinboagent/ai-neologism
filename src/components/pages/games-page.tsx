@@ -100,6 +100,34 @@ export async function GamesPage({ locale }: { locale: Locale }) {
           </div>
         ))}
       </div>
+
+      {/* Crossweld lives on its own site (logosludos.com) — a different engine, so an external card
+          rather than a hub card. Owner asked for the cross-link on 2026-12-15. */}
+      <div className="mx-auto max-w-6xl px-4 pb-10">
+        <a
+          href="https://www.logosludos.com/"
+          target="_blank"
+          rel="noopener"
+          className="flex flex-col gap-2.5 rounded-2xl border border-primary/40 bg-primary-soft p-6 transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:gap-6"
+        >
+          <div className="text-3xl">⚒️</div>
+          <div className="flex-1">
+            <h2 className="text-xl font-bold tracking-tight">Crossweld{locale === "de" ? " — ein Kreuzworträtsel geprägter Wörter" : locale === "es" ? " — un crucigrama de palabras acuñadas" : locale === "fr" ? " — un mots-croisés de mots forgés" : " — a crossword of coined words"}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {locale === "de"
+                ? "Unsere eigene Spielseite: die Hälfte jedes Wortes ist vorgegeben, die andere Hälfte prägst du selbst."
+                : locale === "es"
+                  ? "Nuestro propio sitio de juegos: la mitad de cada palabra viene dada, la otra mitad la acuñas tú."
+                  : locale === "fr"
+                    ? "Notre propre site de jeu : la moitié de chaque mot est donnée, l'autre moitié est à forger."
+                    : "Our own game site: half of every word is given by a clue, the other half you coin yourself."}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white">
+            logosludos.com ↗
+          </span>
+        </a>
+      </div>
     </div>
   );
 }
