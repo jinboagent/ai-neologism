@@ -27,7 +27,9 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   // Number("abc") is NaN, and NaN survives Math.min/Math.max — passing it to LIMIT
   // made better-sqlite3 throw "datatype mismatch", turning ?limit=abc into a 500.
-  const page = Math.max(1, intParam(url.searchParams.get("page"), 1));
+  // `page` is capped: OFFSET pagination reads (offset + limit) rows per call,
+  // so an unbounded page number let one request walk the whole dictionary.
+  const page = Math.min(200, Math.max(1, intParam(url.searchParams.get("page"), 1)));
   const limit = Math.min(50, Math.max(1, intParam(url.searchParams.get("limit"), 20)));
   const mine = url.searchParams.get("mine") === "1";
 

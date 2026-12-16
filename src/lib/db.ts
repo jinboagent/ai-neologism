@@ -151,6 +151,16 @@ const SCHEMA_STATEMENTS: string[] = [
   `CREATE INDEX IF NOT EXISTS idx_votes_word ON votes(word_id)`,
   `CREATE INDEX IF NOT EXISTS idx_votes_created ON votes(created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_seeds_key ON seeds(contributor_key_hash)`,
+  // Read-quota outage 2026-12-16 (Turso BLOCKED at 2.59B rows of a 2.5B plan):
+  //  - ensureSchema's concept-backfill probe (WHERE concept_id IS NULL) had no
+  //    usable index and scanned every word row on EVERY server start — ~10k
+  //    billed rows per cold start, on every route.
+  //  - LOWER(word) equality (submission and nightly-coining duplicate checks)
+  //    was a full scan per call.
+  //  - "my words" looked rows up by an unindexed column.
+  `CREATE INDEX IF NOT EXISTS idx_words_concept_null ON words(concept_id) WHERE concept_id IS NULL`,
+  `CREATE INDEX IF NOT EXISTS idx_words_word_lower ON words(LOWER(word))`,
+  `CREATE INDEX IF NOT EXISTS idx_words_contributor ON words(contributor_key_hash)`,
   `CREATE TABLE IF NOT EXISTS rate_limits (
       identity TEXT NOT NULL,
       window_start INTEGER NOT NULL,

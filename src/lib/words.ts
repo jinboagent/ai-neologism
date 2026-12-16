@@ -342,6 +342,63 @@ export async function alphabetWithCounts(language?: string): Promise<{ letter: s
   });
 }
 
+export type AlphabetSection = { letter: string; words: Word[] };
+
+/**
+ * The whole alphabetical index of one language in ONE pass over its published
+ * partition, grouped by first letter here instead of in SQL. It replaces
+ * alphabetWithCounts + one listByLetter per letter on /index, which walked the
+ * same partition 26–30 times per render (≈ 70–80k billed rows; 21k such renders
+ * in the first half of December 2026 helped exhaust the Turso read quota).
+ * Letter rules are those of alphabetWithCounts, which they must stay in sync
+ * with: ASCII initials are upper-cased (SQLite's UPPER is ASCII-only), words
+ * starting with anything else are dropped.
+ */
+export async function alphabetIndex(locale: Locale): Promise<AlphabetSection[]> {
+  const rows = await qAll<WordRow>(
+    `SELECT * FROM words WHERE status = 'published' AND language = ?
+     ORDER BY word COLLATE NOCASE`,
+    [locale]
+  );
+  const byLetter = new Map<string, Word[]>();
+  for (const row of rows) {
+    const initial = row.word.charAt(0);
+    const letter = /^[a-z]$/.test(initial) ? initial.toUpperCase() : initial;
+    if (!/^[A-ZÄÖÜ]$/.test(letter)) continue;
+    let list = byLetter.get(letter);
+    if (!list) byLetter.set(letter, (list = []));
+    list.push(hydrate(row));
+  }
+  return [...byLetter].map(([letter, words]) => ({ letter, words }));
+}
+
+export type HomeStats = { total: number; verified: number; weekly: number; letters: { letter: string; count: number }[] };
+
+/**
+ * Every count the homepage shows, from ONE pass over the language's published
+ * partition. The page used to call four aggregates that each walked it
+ * (countSearchVerified alone picked the badge index and read ~10k rows) — about
+ * 18k billed rows per render, times four locales.
+ */
+export async function homeStats(locale: Locale): Promise<HomeStats> {
+  const rows = await qAll<{ letter: string | null; n: number; verified: number | null; weekly: number | null }>(
+    `SELECT UPPER(SUBSTR(word, 1, 1)) AS letter, COUNT(*) AS n,
+            SUM(CASE WHEN badge IN ('new', 'near_existing') THEN 1 ELSE 0 END) AS verified,
+            SUM(CASE WHEN published_at >= datetime('now', '-7 days') THEN 1 ELSE 0 END) AS weekly
+     FROM words WHERE status = 'published' AND language = ?
+     GROUP BY letter ORDER BY letter`,
+    [locale]
+  );
+  const stats: HomeStats = { total: 0, verified: 0, weekly: 0, letters: [] };
+  for (const r of rows) {
+    stats.total += Number(r.n);
+    stats.verified += Number(r.verified ?? 0);
+    stats.weekly += Number(r.weekly ?? 0);
+    if (r.letter && /^[A-ZÄÖÜ]$/.test(r.letter)) stats.letters.push({ letter: r.letter, count: Number(r.n) });
+  }
+  return stats;
+}
+
 export type FamilyMember = { language: string; word: string; slug: string; pronunciation: string | null };
 
 /**
@@ -416,7 +473,18 @@ export async function popularity(lens: PopularityLens, limit = 10, language?: st
                ORDER BY published_at DESC LIMIT ?`;
         break;
       case "trending":
-      default:
+      default: {
+        // With no vote inside the window every word scores 0 and the join below
+        // returns plain newest-first order — after walking the whole language
+        // partition to learn that. That is the default state of a young
+        // dictionary, and /popularity and the homepage asked for it on every
+        // request, so one indexed probe on votes(created_at) picks the path.
+        const recent = await qGet("SELECT 1 AS hit FROM votes WHERE created_at > datetime('now', '-7 days') LIMIT 1");
+        if (!recent) {
+          sql = `SELECT * FROM words WHERE status='published'${langFilter}
+                 ORDER BY published_at DESC LIMIT ?`;
+          break;
+        }
         sql = `SELECT w.*, COALESCE(v.points, 0) AS points FROM words w
                LEFT JOIN (
                  SELECT word_id, SUM(vote) AS points FROM votes
@@ -425,6 +493,7 @@ export async function popularity(lens: PopularityLens, limit = 10, language?: st
                WHERE w.status='published'${wLangFilter}
                ORDER BY points DESC, w.published_at DESC LIMIT ?`;
         break;
+      }
     }
     const rows = await qAll<WordRow>(sql, [...langArgs, limit]);
     return rows.map(hydrate);

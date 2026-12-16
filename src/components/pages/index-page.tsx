@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { WordTable } from "@/components/word-table";
-import { alphabetWithCounts, listByLetter } from "@/lib/words";
+import { alphabetIndex } from "@/lib/words";
 import type { Locale } from "@/lib/i18n/core";
 import { getDictionary } from "@/lib/i18n";
 
 export async function IndexPage({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
-  const letters = await alphabetWithCounts(locale);
-
-  const sections = await Promise.all(
-    letters.map(async (l) => ({ letter: l.letter, words: await listByLetter(l.letter, locale) }))
-  );
+  // One pass over the language's published partition. This page used to walk it
+  // once for the letter counts and once more per letter (26–30 scans, ≈ 70–80k
+  // billed rows per render) while being force-dynamic — the main drain behind
+  // the 2026-12-16 Turso read-quota outage.
+  const sections = await alphabetIndex(locale);
+  const letters = sections.map((s) => ({ letter: s.letter, count: s.words.length }));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">

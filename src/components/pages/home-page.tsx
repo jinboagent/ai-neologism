@@ -4,23 +4,15 @@ import { FeaturedCards } from "@/components/featured-cards";
 import { SearchBox } from "@/components/search-box";
 import { WordTable } from "@/components/word-table";
 import { CATEGORIES } from "@/lib/categories";
-import {
-  alphabetWithCounts,
-  countPublished,
-  countPublishedThisWeek,
-  countSearchVerified,
-  listFeatured,
-  popularity,
-} from "@/lib/words";
+import { homeStats, listFeatured, popularity } from "@/lib/words";
 import { localePath, type Locale } from "@/lib/i18n/core";
 import { getDictionary } from "@/lib/i18n";
 
 export async function HomePage({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
-  const total = await countPublished(locale);
-  const verified = await countSearchVerified(locale);
-  const weekly = await countPublishedThisWeek(locale);
-  const letters = await alphabetWithCounts(locale);
+  // One pass over the language's published partition yields all four numbers
+  // (the four separate aggregates each walked it — ≈ 18k rows per render).
+  const { total, verified, weekly, letters } = await homeStats(locale);
   const trending = await popularity("trending", 4, locale);
   const show = trending.length > 0 ? trending : await popularity("verified", 4, locale);
   const featured = await listFeatured(locale);

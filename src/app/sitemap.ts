@@ -3,11 +3,12 @@ import { qAll } from "@/lib/db";
 import { SITE_URL } from "@/lib/site";
 import { LOCALES, localePath, type Locale } from "@/lib/i18n/core";
 
-// ISR (1 h): regenerated at most hourly (and immediately on publish — the
-// review routes call revalidatePath("/", "layout")), so words approved through
+// ISR (6 h): regenerated at most six times a day (and immediately on publish —
+// the review routes call revalidatePath("/", "layout")), so words approved through
 // the admin queue still appear without a redeploy, but Googlebot's repeated
-// fetches no longer scan the whole words table each time.
-export const revalidate = 3600;
+// fetches no longer scan the whole words table each time (hourly was ≈ 250k
+// billed rows a day for one file).
+export const revalidate = 21600;
 
 // SQLite's datetime('now') yields "YYYY-MM-DD HH:MM:SS" in UTC with no zone
 // marker; append one so Date parses it as UTC instead of the server's locale.

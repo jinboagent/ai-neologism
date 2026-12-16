@@ -4,7 +4,8 @@ import { isLocale, UI_LOCALES } from "@/lib/i18n/core";
 import { getDictionary } from "@/lib/i18n";
 import { localizedAlternates } from "@/lib/i18n/meta";
 
-export const dynamic = "force-dynamic";
+// ISR (1 h) — see the root index page for the rationale.
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return UI_LOCALES.map((locale) => ({ locale }));
