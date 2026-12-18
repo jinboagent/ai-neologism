@@ -62,3 +62,5 @@ next-env.d.ts
 
 # personal self-use tooling (PC-side scripts) — local only, never committed
 /local/
+
+.vercel
