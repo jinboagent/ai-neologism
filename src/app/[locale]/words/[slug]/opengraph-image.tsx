@@ -1,13 +1,19 @@
 import { ImageResponse } from "next/og";
 import { getWord } from "@/lib/words";
-import { isLocale } from "@/lib/i18n/core";
+import { isLocale, UI_LOCALES } from "@/lib/i18n/core";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "AI Neologism entry";
 
-// ISR 6h — see src/app/words/[slug]/opengraph-image.tsx for the rationale.
+// ISR 6h — see src/app/words/[slug]/opengraph-image.tsx for the rationale,
+// including why generateStaticParams must enumerate the locale segment for
+// revalidate to apply at all (without it the route built as ƒ Dynamic).
 export const revalidate = 21600;
+
+export function generateStaticParams() {
+  return UI_LOCALES.map((locale) => ({ locale }));
+}
 
 // Localized dynamic share card: the headword and definition in the entry's
 // own language (a German entry shares a German card).

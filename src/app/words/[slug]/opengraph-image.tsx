@@ -13,6 +13,16 @@ export const alt = "AI Neologism entry";
 // new ?hash image URL).
 export const revalidate = 21600;
 
+// revalidate ALONE is not enough on a route with an unresolved param — Next
+// then renders per request and sends no-store (the same lesson as the game
+// pages; confirmed by the d3b77b5 build log marking this route ƒ Dynamic).
+// Explicit empty params + default dynamicParams=true = on-demand ISR: the
+// first visitor renders the card, Next caches it for 6h. Same shape as the
+// sibling word page below this folder.
+export function generateStaticParams() {
+  return [];
+}
+
 // Dynamic share card per entry: headword + definition on the branded card.
 // IPA is deliberately left off — the default OG font can't render it reliably.
 export default async function OpengraphImage({ params }: { params: Promise<{ slug: string }> }) {
