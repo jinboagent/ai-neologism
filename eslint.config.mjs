@@ -22,6 +22,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Build output from `vercel build` runs (untracked, gitignored) — linting
+    // the compiled launchers there reports 29 phantom errors.
+    ".vercel/**",
   ]),
 ]);
 

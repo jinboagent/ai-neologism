@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { WordTable } from "@/components/word-table";
+import { ShareRow } from "@/components/share-row";
 import { popularity, type PopularityLens } from "@/lib/words";
 import { localePath, type Locale } from "@/lib/i18n/core";
 import { getDictionary } from "@/lib/i18n";
@@ -26,6 +27,7 @@ export async function PopularityPage({
     <div className="mx-auto max-w-6xl px-4 py-6">
       <h1 className="word-title text-2xl font-bold">{t.popTitle}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t.popSub}</p>
+      <ShareRow locale={locale} path="/popularity" title={t.popTitle} text={t.popSub} label={t.sharePage} className="mt-3" />
 
       <nav aria-label={t.popTitle} className="mt-4 flex flex-wrap gap-1.5">
         {LENSES.map((l) => (

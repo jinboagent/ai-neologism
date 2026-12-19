@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { detectLocale, localePath } from "@/lib/i18n/core";
 import { getDictionary } from "@/lib/i18n";
+import { SITE_NAME } from "@/lib/site";
+import { ShareRow } from "@/components/share-row";
 
 const GITHUB_URL = "https://github.com/jinboagent/ai-neologism";
 const CONTACT_EMAIL = "hello@ai-neologism.com";
@@ -45,6 +47,10 @@ export function SiteFooter() {
               {t.footerContact}: {CONTACT_EMAIL}
             </a>
           </p>
+          {/* Site-level share: always points at the homepage, on every page
+              the footer serves — including the action/owner pages, where it
+              leaks nothing (the shared URL is the public homepage). */}
+          <ShareRow locale={locale} path="/" title={SITE_NAME} text={t.footerTagline} label={t.shareSite} className="mt-3" />
         </div>
         <div>
           <p className="font-medium text-foreground">{t.footerExplore}</p>

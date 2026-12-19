@@ -91,6 +91,18 @@ export const es: Dictionary = {
   voteUseAria: (n) => `${n} personas usarían esta palabra`,
   voteWorkAria: (n) => `${n} personas creen que necesita trabajo`,
 
+  /* ---- Compartir ---- */
+  shareLabel: "Compartir",
+  sharePage: "Compartir esta página",
+  shareSite: "Compartir este sitio",
+  shareOn: (name) => `Compartir en ${name}`,
+  shareEmail: "Enviar por correo",
+  shareCopy: "Copiar enlace",
+  shareCopied: "¡Copiado!",
+  shareCopyFailed: "No se pudo copiar automáticamente: selecciona la dirección y cópiala:",
+  shareNative: "Compartir…",
+  shareQuote: (word, text) => `«${word}» — ${text}`,
+
   /* ---- Entrada de palabra ---- */
   wordPending: "Solo tú (y las personas revisoras) pueden ver esta página hasta que se publique.",
   wordReviewerNotes: "Notas de la revisión:",

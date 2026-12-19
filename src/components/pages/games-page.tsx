@@ -2,6 +2,7 @@
 // published data can't fuel it yet.
 import Link from "next/link";
 import { gamesOverview } from "@/lib/games/service";
+import { ShareRow } from "@/components/share-row";
 import { getDictionary } from "@/lib/i18n";
 import { localePath, type Locale } from "@/lib/i18n/core";
 
@@ -70,6 +71,14 @@ export async function GamesPage({ locale }: { locale: Locale }) {
             <span className="rounded-full border border-primary/30 bg-card px-3.5 py-1">{g.statCategories(stats.categories)}</span>
             <span className="rounded-full border border-primary/30 bg-card px-3.5 py-1">{g.statDaily}</span>
           </div>
+          <ShareRow
+            locale={locale}
+            path="/games"
+            title={g.hubTitle}
+            text={g.hubSub}
+            label={t.sharePage}
+            className="mt-4 justify-center"
+          />
         </div>
       </section>
 

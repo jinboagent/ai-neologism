@@ -5,6 +5,14 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "AI Neologism entry";
 
+// ISR 6h. Without a revalidate export this route renders per request — and
+// every link-preview crawler fetch (an invisible side channel of the share
+// rows) re-ran Satori AND re-read the word. Cached, a card costs a PNG from
+// the edge; the page HTML above it stays ISR 300. Definitions are stable, so
+// a post-edit card may lag up to 6h (a deploy refreshes instantly: new build,
+// new ?hash image URL).
+export const revalidate = 21600;
+
 // Dynamic share card per entry: headword + definition on the branded card.
 // IPA is deliberately left off — the default OG font can't render it reliably.
 export default async function OpengraphImage({ params }: { params: Promise<{ slug: string }> }) {

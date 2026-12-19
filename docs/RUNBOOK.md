@@ -20,6 +20,7 @@
 | `/search` | 最多 30 条 | 无（读 searchParams，无法 ISR） | FTS，随命中数 |
 | `/`、`/{locale}` | 4 个数字 + 8 张卡 | ISR 1h | 约 2,600 行（修复前约 18,000） |
 | `/words/[slug]` | 1 个词条 | ISR 5min | 约 10 行 |
+| `/words/[slug]/opengraph-image`（含 `/{locale}`） | 1 个词条（渲染成分享卡片图） | ISR 6h（2026-12-19 前：无缓存，每抓一次重渲染一次） | 约 10 行 |
 | `/api/words`（带免费 key） | 每页 50 条，翻页上限 200 页 | no-store | 每页 ≤ 10,300 行（OFFSET） |
 
 **规则**：任何一页能带走 ≥100 条记录的路由，必须 ISR 或有门；新公开页面加进来先测一次查询计划（`tests/lib/read-cost.test.ts`）。

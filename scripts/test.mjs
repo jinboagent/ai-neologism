@@ -888,6 +888,32 @@ async function testMultilingual() {
   );
   const og = await raw("/words/graywashing/opengraph-image");
   ok("dynamic OG card renders", og.status === 200 && og.text.length > 1000, `status ${og.status}`);
+
+  // share rows (2026-12-19): the entry row joins the votes band with links to
+  // each platform's own share page; the footer row shares the site; labels
+  // travel with the page language; the skip link carries its text again.
+  ok(
+    "word page carries the share row with platform links",
+    enWord.status === 200 &&
+      enWord.text.includes('aria-label="Share on X"') &&
+      enWord.text.includes("sharer/sharer.php") &&
+      enWord.text.includes("wa.me") &&
+      enWord.text.includes("intent/compose"),
+    "an X/Facebook/WhatsApp/Bluesky link is missing"
+  );
+  const deShare = await raw("/de/words/agendaloseinladung");
+  ok(
+    "German word page shares in German",
+    deShare.status === 200 && deShare.text.includes('aria-label="Auf X teilen"') && deShare.text.includes("Link kopieren"),
+    `status ${deShare.status}`
+  );
+  ok("footer carries the site-level share row", enWord.status === 200 && enWord.text.includes("Share this site"));
+  ok("skip link carries its text again", enWord.status === 200 && enWord.text.includes("Skip to content"));
+  ok(
+    "privacy policy documents the plain-link sharing",
+    privacy.status === 200 && privacy.text.includes("plain links"),
+    "share sentence missing"
+  );
 }
 
 // Games: the hub and per-game pages exist in all four locales, computed live
@@ -948,6 +974,14 @@ async function testGames() {
 
   const bad = await raw("/games/nope-xyz");
   ok("unknown game slug → 404", bad.status === 404, `status ${bad.status}`);
+
+  // share rows on the games pages: the hub shares /games, each game page its own URL.
+  ok("games hub carries the page share row", hub.status === 200 && hub.text.includes("Share this page"), `status ${hub.status}`);
+  ok(
+    "a game page shares its own URL (encoded game path in the platform links)",
+    mr.status === 200 && mr.text.includes("%2Fgames%2Fmeaning-reveal"),
+    "encoded game path missing"
+  );
 
   const redir = await raw("/games", { headers: { "Accept-Language": "de-DE,de;q=0.9" }, manual: true });
   ok("games hub participates in the Accept-Language redirect", redir.status >= 300 && redir.status < 400 && redir.location === "/de/games", `status ${redir.status}, location ${redir.location}`);

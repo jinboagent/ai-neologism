@@ -91,6 +91,18 @@ export const fr: Dictionary = {
   voteUseAria: (n) => `${n} personnes utiliseraient ce mot`,
   voteWorkAria: (n) => `${n} personnes estiment qu'il faut le retravailler`,
 
+  /* ---- Partager ---- */
+  shareLabel: "Partager",
+  sharePage: "Partager cette page",
+  shareSite: "Partager ce site",
+  shareOn: (name) => `Partager sur ${name}`,
+  shareEmail: "Envoyer par e-mail",
+  shareCopy: "Copier le lien",
+  shareCopied: "Copié !",
+  shareCopyFailed: "Copie automatique impossible — sélectionne l'adresse et copie-la :",
+  shareNative: "Partager…",
+  shareQuote: (word, text) => `« ${word} » — ${text}`,
+
   /* ---- Entrée de mot ---- */
   wordPending: "Toi seul (et les réviseurs) peux voir cette page tant qu'elle n'est pas publiée.",
   wordReviewerNotes: "Notes de la révision :",

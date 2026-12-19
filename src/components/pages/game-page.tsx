@@ -7,6 +7,7 @@ import { CategorySortGame } from "@/components/games/category-sort-game";
 import { MeaningRevealGame } from "@/components/games/meaning-reveal-game";
 import { RealOrFakeGame } from "@/components/games/real-or-fake-game";
 import { SemanticLadderGame } from "@/components/games/semantic-ladder-game";
+import { ShareRow } from "@/components/share-row";
 import { ancientVaultData, categorySortData, meaningData, realOrFakeData, semanticData } from "@/lib/games/service";
 import { getDictionary } from "@/lib/i18n";
 import { localizedAlternates } from "@/lib/i18n/meta";
@@ -67,6 +68,16 @@ export async function GamePage({ locale, game }: { locale: Locale; game: GameSlu
           <p className="mt-1.5 text-[15px] text-muted-foreground">{heads[game].intro}</p>
         </header>
       )}
+      {/* Games are the most shareable thing on the site — the row sits above
+          the play area, and each game shares its own URL. */}
+      <ShareRow
+        locale={locale}
+        path={`/games/${game}`}
+        title={heads[game].title}
+        text={heads[game].intro}
+        label={t.sharePage}
+        className="mb-6"
+      />
       {children}
     </div>
   );

@@ -5,6 +5,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { HtmlLangSync } from "@/components/html-lang-sync";
+import { SkipLink } from "@/components/skip-link";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const atkinson = Atkinson_Hyperlegible({
@@ -42,11 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${atkinson.variable} ${sourceSerif.variable}`}>
       <body className="min-h-dvh flex flex-col">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-card focus:px-3 focus:py-2 focus:rounded focus:border focus:border-border"
-        >
-        </a>
+        <SkipLink />
         <SiteHeader />
         <main id="main" className="flex-1">
           {children}

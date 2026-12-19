@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Badge, StatusPill } from "@/components/badge";
 import { IconExternal } from "@/components/icons";
+import { ShareRow } from "@/components/share-row";
 import { VoteWidget } from "@/components/vote-widget";
 import { isSafeHttpUrl } from "@/lib/sanitize";
 import { qAll } from "@/lib/db";
@@ -295,6 +296,17 @@ export async function WordPage({ slug, locale, cookieKey }: { slug: string; loca
         {word.status === "published" && (
           <div className="mt-4 border-y border-border py-3">
             <VoteWidget slug={word.slug} initialUse={word.use_votes} initialWork={word.work_votes} locale={locale} />
+            {/* Share joins the votes in one actions band; like the votes, it is
+                published-only — a queue item only its contributor can see has
+                nobody to share it with. */}
+            <ShareRow
+              locale={locale}
+              path={`/words/${word.slug}`}
+              title={word.word}
+              text={t.shareQuote(word.word, word.definition)}
+              label={t.shareLabel}
+              className="mt-3"
+            />
           </div>
         )}
       </div>

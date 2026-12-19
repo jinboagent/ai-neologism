@@ -93,6 +93,18 @@ export const en = {
   voteUseAria: (n: number) => `${n} people would use this word`,
   voteWorkAria: (n: number) => `${n} people think it needs work`,
 
+  /* ---- share ---- */
+  shareLabel: "Share",
+  sharePage: "Share this page",
+  shareSite: "Share this site",
+  shareOn: (name: string) => `Share on ${name}`,
+  shareEmail: "Send by email",
+  shareCopy: "Copy link",
+  shareCopied: "Copied!",
+  shareCopyFailed: "Could not copy automatically — select the address and copy it:",
+  shareNative: "Share…",
+  shareQuote: (word: string, text: string) => `"${word}" — ${text}`,
+
   /* ---- word entry ---- */
   wordPending: "Only you (and reviewers) can see this page until it is published.",
   wordReviewerNotes: "Reviewer notes:",

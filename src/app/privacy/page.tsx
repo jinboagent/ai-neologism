@@ -21,6 +21,7 @@ const SECTIONS: { h: string; ps: string[] }[] = [
     h: "What we never do",
     ps: [
       "We do not run advertising, we do not sell or share personal data, and we do not use tracking cookies beyond the functional ones described above.",
+      "The share buttons are plain links to each platform's own share page — nothing is sent to a social network until you click one, and no social-network scripts run on this site.",
       "Entry content is attributed to anonymous contributors by design; nothing on a published entry links back to an identity.",
     ],
   },

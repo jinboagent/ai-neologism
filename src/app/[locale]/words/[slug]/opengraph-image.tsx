@@ -6,6 +6,9 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "AI Neologism entry";
 
+// ISR 6h — see src/app/words/[slug]/opengraph-image.tsx for the rationale.
+export const revalidate = 21600;
+
 // Localized dynamic share card: the headword and definition in the entry's
 // own language (a German entry shares a German card).
 export default async function OpengraphImage({ params }: { params: Promise<{ locale: string; slug: string }> }) {

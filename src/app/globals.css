@@ -75,6 +75,22 @@ summary {
   line-height: 1.55;
 }
 
+/* Share row (src/components/share-row.tsx). Phones that offer the OS share
+   sheet drop the per-platform links — every installed app is one tap away
+   there — and the sheet button goes first. The links are only hidden from
+   first paint until hydration decides (data-mode); the `scripting` guard
+   keeps them for visitors without JavaScript, whose Copy button could not
+   work either. */
+@media (width < 48rem) and (pointer: coarse) and (scripting: enabled) {
+  .share-row:not([data-mode="links"]) .share-lead,
+  .share-row:not([data-mode="links"]) .share-target {
+    display: none;
+  }
+}
+.share-row[data-mode="native"] .share-native {
+  order: -1;
+}
+
 /* Games: wrong-pick shake (prototype parity). */
 @keyframes game-shake {
   25% {
