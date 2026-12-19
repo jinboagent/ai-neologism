@@ -29,6 +29,9 @@ async function tavilySearch(query: string, maxResults: number): Promise<SearchOu
         query,
         max_results: maxResults,
       }),
+      // Every outbound call needs a ceiling; this was the only one without one
+      // (data-protection review 2026-12-20, minor findings).
+      signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) return FAILED;
     const data = (await res.json()) as { results?: { title: string; url: string; content: string }[] };

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { qAll, qGet, qRun } from "@/lib/db";
 import { validatePublicUrl } from "@/lib/ai";
 import { issueKey, KEY_COOKIE, resolveKeyHash } from "@/lib/keys";
-import { rateLimit } from "@/lib/ratelimit";
+import { rateLimit, voterFingerprint } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +37,13 @@ export async function POST(req: Request) {
   }
   const rawUrl = (body.url ?? "").trim();
   if (!rawUrl) return NextResponse.json({ error: "URL_REQUIRED", message: "Paste a link to an article, thread, or paper." }, { status: 400 });
+
+  // Per-address floor, checked before the SSRF validation (which resolves
+  // DNS) and before any key is minted — same mint-a-key-per-request hole as
+  // the words route (data-protection review 2026-12-20, finding 1).
+  if (!(await rateLimit(`seeds-ip:${voterFingerprint(req)}`, Number(process.env.SEEDS_IP_PER_HOUR ?? 60), 60 * 60 * 1000))) {
+    return NextResponse.json({ error: "RATE_LIMITED", message: "Too many seeds from your address this hour." }, { status: 429 });
+  }
 
   try {
     await validatePublicUrl(rawUrl);

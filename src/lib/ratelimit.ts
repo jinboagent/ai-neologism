@@ -70,7 +70,12 @@ export async function rateLimit(identity: string, limit: number, windowMs: numbe
  */
 export function voterFingerprint(req: Request): string {
   let ip = "local";
-  if (process.env.TRUST_PROXY === "true") {
+  // On any Vercel deployment VERCEL is always set and Vercel overwrites the
+  // last x-forwarded-for hop with the real client IP (data-protection review
+  // 2026-12-20, finding 4: without this the production limiter collapsed every
+  // visitor into one shared "local" bucket). TRUST_PROXY=true keeps the same
+  // behaviour for self-hosted deployments behind a trusted proxy.
+  if (process.env.TRUST_PROXY === "true" || process.env.VERCEL) {
     const xff = req.headers.get("x-forwarded-for");
     const real = req.headers.get("x-real-ip");
     if (xff) {

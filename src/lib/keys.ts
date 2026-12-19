@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { qGet, qRun } from "./db";
-import { rateLimit } from "./ratelimit";
+import { rateLimit, voterFingerprint } from "./ratelimit";
 
 export const KEY_COOKIE = "ck";
 export const REVIEW_THRESHOLD = Number(process.env.REVIEW_THRESHOLD ?? 3);
@@ -80,6 +80,22 @@ export async function readGate(req: Request, limit = 120, windowMs = 60_000): Pr
             "Reads need a free contribution key. Mint one with POST /api/key (the key is in the response body, shown once), then send it on every read as the X-Contribution-Key header. Browsers that submitted before may rely on their cookie.",
         },
         { status: 401, headers: { "Cache-Control": "private, no-store" } }
+      ),
+    };
+  }
+  // Per-address floor under the free-key model (data-protection review
+  // 2026-12-20, finding 2): keys are free and never expire, so a caller that
+  // mints one per request scales its reads linearly with minted keys — the
+  // per-key cap alone cannot bound a dictionary dump. The address cap bounds
+  // it absolutely; NAT callers share the floor (the accepted trade-off of
+  // every IP limiter, N10).
+  const ipLimit = Number(process.env.READ_IP_PER_MIN ?? 600);
+  if (!(await rateLimit(`read-ip:${voterFingerprint(req)}`, ipLimit, 60_000))) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "RATE_LIMITED", message: "Too many reads from your address — slow down or cache on your side." },
+        { status: 429, headers: { "Cache-Control": "private, no-store" } }
       ),
     };
   }

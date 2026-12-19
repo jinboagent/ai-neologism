@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { qAll, qGet, qRun, withTx } from "@/lib/db";
 import { acceptedWordsCount, issueKey, KEY_COOKIE, readGate, resolveKeyHash, REVIEW_THRESHOLD } from "@/lib/keys";
-import { rateLimit } from "@/lib/ratelimit";
+import { rateLimit, voterFingerprint } from "@/lib/ratelimit";
 import { badgeFromVerdict, verifyNovelty } from "@/lib/verify";
 import { CATEGORIES } from "@/lib/categories";
 import {
@@ -11,7 +11,7 @@ import {
   sanitizeReferences,
   sanitizeSlugList,
 } from "@/lib/sanitize";
-import { bustPublicCache, countPublished, hydrate, LIMITS, listPublished, slugify, toPublic, type Reference } from "@/lib/words";
+import { countPublished, hydrate, LIMITS, listPublished, slugify, toPublic, type Reference } from "@/lib/words";
 import { isLocale } from "@/lib/i18n/core";
 import { isValidGender } from "@/lib/ai";
 
@@ -175,6 +175,19 @@ export async function POST(req: Request) {
   // trusted). API words go to the admin-only review queue.
   const viaApi = !!req.headers.get("x-contribution-key");
   const inputType = viaApi ? "api" : body.input_type ?? "form";
+
+  // Per-address floor, checked BEFORE any key is minted (data-protection
+  // review 2026-12-20, finding 1): a caller that omits its key used to get a
+  // fresh key — and with it a fresh submit bucket — on every request, so the
+  // per-key limit never engaged and each submission cost four web searches
+  // plus two writes. The address cap bounds all of it regardless of how many
+  // keys are minted afterwards.
+  if (!(await rateLimit(`submit-ip:${voterFingerprint(req)}`, Number(process.env.SUBMIT_IP_PER_HOUR ?? 20), 60 * 60 * 1000))) {
+    return NextResponse.json(
+      { error: "RATE_LIMITED", message: "Too many submissions from your address this hour." },
+      { status: 429 }
+    );
+  }
 
   // Resolve or issue a contribution key (browser cookie or X-Contribution-Key header).
   let keyHash = await resolveKeyHash(req);
