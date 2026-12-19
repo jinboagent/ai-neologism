@@ -66,7 +66,11 @@ function randInt(maxExclusive: number, rng: Rng): number {
 
 // ---------- why_this_word parsing ----------
 
-const CUT = /[;—–:(]/;
+// A morpheme ends where a sentence would: at ; — – : ( but also at a comma, or a
+// period followed by space/end ("scroll + grief. …" must not swallow ". grief…").
+// Mirrors the lab pipeline (game/metro/build_data.py); the looser rule used to drop
+// the second morpheme of ~340 published words and mark them "not a compound".
+const CUT = /[;—–:(,]|[.](?:\s|$)/;
 // Unicode-aware: accented morphemes (allién, Canción, Schleicher) must parse —
 // the lexicon is four languages, not ASCII-only English.
 const COMPONENT_OK = /^[^\W\d_](?:[^\W\d_\s]|[\s\-'])*$/u;

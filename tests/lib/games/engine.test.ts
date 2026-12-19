@@ -62,6 +62,13 @@ describe("parseComponents", () => {
     expect(parseComponents("cloud — grief (from cloud computing)")).toEqual(["cloud"]);
     expect(parseComponents("bed + drift — note")).toEqual(["bed", "drift"]);
   });
+  it("a morpheme ends at a comma or a period too (the sentence already continues)", () => {
+    // These two shapes used to leave ". grief…" / ", on the…" inside the part, so the
+    // second morpheme failed COMPONENT_OK and ~340 published words read as "not a compound".
+    expect(parseComponents("scroll + grief. The reason follows here.")).toEqual(["scroll", "grief"]);
+    expect(parseComponents("craft + creep, on the creep family of words")).toEqual(["craft", "creep"]);
+    expect(parseComponents("search + sediment. ")).toEqual(["search", "sediment"]);
+  });
   it("strips markers but keeps spaces inside a part (prototype parity)", () => {
     expect(parseComponents("moon * lite; x")).toEqual(["moon lite"]);
   });
