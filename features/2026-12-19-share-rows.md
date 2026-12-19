@@ -1,6 +1,6 @@
 # Share rows — social share buttons on entries, pages and the footer
 
-**Date:** 2026-12-19 · **Status:** built, verified, awaiting owner's commit word · **Requested by:** site owner
+**Date:** 2026-12-19 · **Status:** shipped (d3b77b5 + 80eb0b8, deployed and prod-verified) · **Requested by:** site owner
 Owner's words: "把这样一个词条下面 生成一些 social media分享的快捷键。你可以自己决定哪些 social media、可以决定在哪些其他的页面生成这些快捷键。" — platforms and placement delegated to ZCode.
 
 ## Problem / goal
@@ -102,5 +102,11 @@ surfaced to visitors. The owner wants the dictionary shared more widely.
   from scripts is bot-blocking, not a broken link). `facebookexternalhit`
   fetches entry pages 200 with full OG tags; firewall has no rule touching
   link-preview crawlers (AI-bot deny does not match them).
-- Post-deploy (not yet done — owner decides the push): spot-check
-  `X-Vercel-Cache: HIT` on an `/opengraph-image` URL, and one real share.
+- Post-deploy (2026-12-19, commits d3b77b5 + 80eb0b8): share rows live on
+  production in all four languages + games; skip-link text live. Card cache
+  fix needed a second commit — with only `revalidate` exported, the build
+  marked both entry card routes **ƒ Dynamic** (the same unresolved-param rule
+  as the game pages) and prod answered MISS on every fetch; after
+  `generateStaticParams` (EN: empty, localized: UI_LOCALES) the routes build
+  as ISR and prod serves **HIT** from the 2nd fetch on, including a cold
+  slug. Word-page ISR (300s) unaffected.
