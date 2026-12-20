@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { SearchBox } from "@/components/search-box";
 import { WordTable } from "@/components/word-table";
 import { searchWords } from "@/lib/words";
@@ -7,10 +8,21 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Search" };
 
+// One FTS read per query per data-cache window, shared across serverless
+// instances, instead of one per request — this page is public: no key, no gate
+// (data-protection review 2026-12-20, finding A). An empty query reads nothing
+// at all. A flood of UNIQUE queries stays an accepted residual: client-side
+// rendering through the keyed /api/search would lock anonymous visitors out
+// (they hold no key), and the edge middleware cannot reach the Turso-backed
+// limiter — both noted in the review round-trip.
+const cachedSearch = unstable_cache(async (query: string) => searchWords(query, 30), ["search-page"], {
+  revalidate: 60,
+});
+
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;
   const query = (q ?? "").trim();
-  const results = query ? await searchWords(query, 30) : [];
+  const results = query ? await cachedSearch(query) : [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
