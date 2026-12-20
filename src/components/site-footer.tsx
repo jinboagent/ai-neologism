@@ -17,7 +17,7 @@ export function SiteFooter() {
   const t = getDictionary(locale);
 
   const explore = [
-    { href: localePath(locale, "/index"), label: t.navIndex },
+    { href: localePath(locale, "/browse"), label: t.navIndex },
     { href: localePath(locale, "/popularity"), label: t.navPopularity },
     { href: localePath(locale, "/criteria"), label: t.footerCriteria },
     { href: "/about", label: t.navAbout },

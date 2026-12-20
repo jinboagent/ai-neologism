@@ -19,7 +19,7 @@ function toUtcDate(sqlite: string): Date {
 // Chrome pages that exist in every locale (the action/owner pages stay EN-only).
 const CHROME: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
-  { path: "/index", changeFrequency: "daily", priority: 0.9 },
+  { path: "/browse", changeFrequency: "daily", priority: 0.9 },
   { path: "/popularity", changeFrequency: "daily", priority: 0.7 },
   { path: "/games", changeFrequency: "daily", priority: 0.7 },
   { path: "/seeds", changeFrequency: "daily", priority: 0.6 },
@@ -31,7 +31,7 @@ const CHROME: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["ch
   { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
   { path: "/impressum", changeFrequency: "yearly", priority: 0.3 },
 ];
-const LOCALIZED = new Set(["/", "/index", "/popularity", "/games", "/criteria", "/about"]);
+const LOCALIZED = new Set(["/", "/browse", "/popularity", "/games", "/criteria", "/about"]);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const rows = await qAll<{ slug: string; language: string; concept_id: number | null; updated_at: string }>(

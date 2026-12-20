@@ -19,7 +19,7 @@ import wordIndex from "./generated/word-index.json";
 // tools, API, files) is served from the English root and must not redirect.
 const LOCALIZED_PATHS: RegExp[] = [
   /^\/$/,
-  /^\/index(\/|$)/,
+  /^\/browse(\/|$)/,
   /^\/popularity(\/|$)/,
   /^\/about(\/|$)/,
   /^\/criteria(\/|$)/,

@@ -36,6 +36,16 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // /index moved to /browse on 2026-12-20: app/index/page.tsx and app/page.tsx
+  // ("/") both prerender to .next/server/app/index.html, so the two routes
+  // clobbered each other's build output and "/" served the dictionary page.
+  // 308s keep the old links and their search standing working.
+  async redirects() {
+    return [
+      { source: "/index", destination: "/browse", permanent: true },
+      { source: "/:lang(de|es|fr)/index", destination: "/:lang/browse", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

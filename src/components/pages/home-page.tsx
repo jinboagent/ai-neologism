@@ -50,7 +50,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               {t.homeCoinCta}
             </Link>
             <Link
-              href={localePath(locale, "/index")}
+              href={localePath(locale, "/browse")}
               className="inline-flex min-h-9 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium hover:border-primary transition-colors"
             >
               {t.homeBrowseCta}
@@ -177,7 +177,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
             {letters.map((l) => (
               <Link
                 key={l.letter}
-                href={`${localePath(locale, "/index")}#letter-${l.letter}`}
+                href={`${localePath(locale, "/browse")}#letter-${l.letter}`}
                 className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-card text-sm font-medium hover:border-primary hover:text-primary transition-colors"
               >
                 {l.letter}

@@ -153,11 +153,22 @@ await cleanTestRows();
 
 async function testPublicReads() {
   section("A. Public pages & reads");
-  const pages = ["/", "/index", "/popularity", "/search?q=philanthropy", "/contribute", "/review", "/my-words", "/seeds", "/sources", "/admin", "/about", "/words/graywashing"];
+  const pages = ["/", "/browse", "/popularity", "/search?q=philanthropy", "/contribute", "/review", "/my-words", "/seeds", "/sources", "/admin", "/about", "/words/graywashing"];
   for (const p of pages) {
     const { status } = await req("GET", p, { useJar: false });
     ok(`GET ${p} → 200`, status === 200, `got ${status}`);
   }
+
+  // /index 308s to /browse since the 2026-12-20 route rename (the old route
+  // collided with "/" in the build output — see app/browse/page.tsx).
+  const rawRedir = async (path) => {
+    const res = await fetch(`${BASE}${path}`, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+    return { status: res.status, location: res.headers.get("location") };
+  };
+  const oldIndex = await rawRedir("/index");
+  ok("GET /index → 308 to /browse", oldIndex.status === 308 && (oldIndex.location ?? "").includes("/browse"), `got ${oldIndex.status} -> ${oldIndex.location}`);
+  const oldIndexDe = await rawRedir("/de/index");
+  ok("GET /de/index → 308 to /de/browse", oldIndexDe.status === 308 && (oldIndexDe.location ?? "").includes("/de/browse"), `got ${oldIndexDe.status} -> ${oldIndexDe.location}`);
 
   const list = await req("GET", "/api/words", { useJar: false, headers: READ_HEADERS() });
   ok("GET /api/words → 200", list.status === 200);
