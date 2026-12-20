@@ -300,6 +300,14 @@ describe("searchWords", () => {
     expect(await searchWords("hiddencoin")).toEqual([]);
   });
 
+  it("caps an over-long query at 200 characters — a meaningful token beyond the cap cannot change the result", async () => {
+    // without the cap the phrase would be "graywashing <300 spaces> pingdread",
+    // which matches no document; the cap keeps only the first 200 characters.
+    const tail = " ".repeat(300) + "pingdread";
+    expect((await searchWords("graywashing" + tail)).map((w) => w.slug)).toEqual(["graywashing"]);
+    expect(await searchWords("x".repeat(5000))).toEqual([]);
+  });
+
   it("returns an empty list for blank or fully-stripped queries", async () => {
     expect(await searchWords("")).toEqual([]);
     expect(await searchWords("   ")).toEqual([]);

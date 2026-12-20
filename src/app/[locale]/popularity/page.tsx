@@ -4,7 +4,8 @@ import { isLocale, UI_LOCALES } from "@/lib/i18n/core";
 import { getDictionary } from "@/lib/i18n";
 import { localizedAlternates } from "@/lib/i18n/meta";
 
-export const dynamic = "force-dynamic";
+// ISR (5 min), one prerender per locale — see src/app/popularity/page.tsx.
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return UI_LOCALES.map((locale) => ({ locale }));
@@ -17,14 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t.metaPopularityTitle, alternates: localizedAlternates(locale, "/popularity") };
 }
 
-export default async function Page({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ lens?: string }>;
-}) {
-  const [{ locale }, { lens }] = await Promise.all([params, searchParams]);
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   if (!isLocale(locale) || locale === "en") notFound();
-  return <PopularityPage locale={locale} lens={lens} />;
+  return <PopularityPage locale={locale} />;
 }

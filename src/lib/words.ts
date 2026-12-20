@@ -418,8 +418,11 @@ export async function getWordFamily(conceptId: number | null): Promise<FamilyMem
 }
 
 export async function searchWords(q: string, limit = 30, language?: string): Promise<Word[]> {
-  // Phrase-quote the query so user punctuation can't break FTS syntax.
-  const sanitized = q.replace(/["*()]/g, " ").replace(/['-]/g, " ").trim();
+  // Phrase-quote the query so user punctuation can't break FTS syntax. Hard-cap
+  // the length first: a multi-KB query would otherwise become a giant FTS phrase
+  // (the query string is user-controlled; nothing else bounds it).
+  const raw = q.slice(0, 200);
+  const sanitized = raw.replace(/["*()]/g, " ").replace(/['-]/g, " ").trim();
   if (!sanitized) return [];
   const filter = language ? "AND w.language = ?" : "";
   const rows = await qAll<WordRow>(
