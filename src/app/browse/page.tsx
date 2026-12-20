@@ -1,11 +1,12 @@
-import { IndexPage } from "@/components/pages/index-page";
+import { BrowseOverview } from "@/components/pages/index-page";
 import { getDictionary } from "@/lib/i18n";
 import { localizedAlternates } from "@/lib/i18n/meta";
 
-// ISR (1 h): the alphabetical index is the most expensive public page and a
-// scraper magnet (one response = a whole language edition), so it is rendered
-// at most hourly and served from the edge in between. Publishes, edits and
-// deletes mark it stale at once via revalidatePath("/", "layout").
+// ISR (1 h): only the letter navigation is computed here (one pass over the
+// language partition); the words themselves live on the per-letter pages
+// (/browse/A …), which keep their own cache and are prerendered at build time.
+// Publishes, edits and deletes mark everything stale at once via
+// revalidatePath("/", "layout").
 //
 // The route is /browse, NOT /index: app/page.tsx ("/") and app/index/page.tsx
 // ("/index") both prerender to .next/server/app/index.html, so whichever
@@ -19,5 +20,5 @@ export function generateMetadata() {
 }
 
 export default function Page() {
-  return <IndexPage locale="en" />;
+  return <BrowseOverview locale="en" />;
 }

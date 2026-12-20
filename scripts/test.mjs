@@ -139,6 +139,11 @@ const CLEANUP_SQL = [
   // harness hygiene.
   "DELETE FROM rate_limits WHERE identity LIKE 'adminlogin:%'",
   "DELETE FROM rate_limits WHERE identity LIKE 'submit:%'",
+  // The per-address floors (read-ip / submit-ip / seeds-ip, 2026-12-20) key on
+  // the shared "local" fingerprint locally and persist across runs — the
+  // suite's own machine, so give every run a fresh budget instead of lifting
+  // the floors for the server.
+  "DELETE FROM rate_limits WHERE identity LIKE '%-ip:%'",
 ];
 async function cleanTestRows() {
   if (!fs.existsSync(dbFile)) return;
@@ -153,11 +158,15 @@ await cleanTestRows();
 
 async function testPublicReads() {
   section("A. Public pages & reads");
-  const pages = ["/", "/browse", "/popularity", "/search?q=philanthropy", "/contribute", "/review", "/my-words", "/seeds", "/sources", "/admin", "/about", "/words/graywashing"];
+  const pages = ["/", "/browse", "/browse/A", "/browse/Ä", "/popularity", "/search?q=philanthropy", "/contribute", "/review", "/my-words", "/seeds", "/sources", "/admin", "/about", "/words/graywashing"];
   for (const p of pages) {
     const { status } = await req("GET", p, { useJar: false });
     ok(`GET ${p} → 200`, status === 200, `got ${status}`);
   }
+  const badLetter = await req("GET", "/browse/zzz", { useJar: false });
+  ok("GET /browse/zzz → 404 (not a letter)", badLetter.status === 404, `got ${badLetter.status}`);
+  const letterDe = await req("GET", "/de/browse/G", { useJar: false });
+  ok("GET /de/browse/G → 200 (localized letter page)", letterDe.status === 200, `got ${letterDe.status}`);
 
   // /index 308s to /browse since the 2026-12-20 route rename (the old route
   // collided with "/" in the build output — see app/browse/page.tsx).

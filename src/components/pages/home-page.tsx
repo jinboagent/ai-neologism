@@ -177,7 +177,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
             {letters.map((l) => (
               <Link
                 key={l.letter}
-                href={`${localePath(locale, "/browse")}#letter-${l.letter}`}
+                href={`${localePath(locale, "/browse")}/${l.letter}`}
                 className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-card text-sm font-medium hover:border-primary hover:text-primary transition-colors"
               >
                 {l.letter}
